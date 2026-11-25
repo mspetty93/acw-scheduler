@@ -1,0 +1,11 @@
+// Settings Cloudflare reads when you press "Deploy to Cloudflare".
+// The database has no ID here on purpose: Cloudflare creates it for you and connects it as DB.
+{
+  "name": "acw-scheduler",
+  "main": "worker.js",
+  "compatibility_date": "2025-06-01",
+  "workers_dev": true,
+  "d1_databases": [
+    { "binding": "DB", "database_name": "acw" }
+  ]
+}

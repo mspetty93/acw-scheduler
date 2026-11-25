@@ -1,0 +1,13 @@
+{
+  "name": "acw-scheduler",
+  "private": true,
+  "description": "ACW Ambulance Scheduler on Cloudflare Workers",
+  "scripts": { "deploy": "wrangler deploy" },
+  "devDependencies": { "wrangler": "^4.0.0" },
+  "cloudflare": {
+    "bindings": {
+      "ADMIN_PASSWORD": { "description": "Choose the administrator password (at least 10 characters). After setup you sign in with username admin and this password." },
+      "DB": { "description": "The database that stores the schedule. Created for you." }
+    }
+  }
+}
