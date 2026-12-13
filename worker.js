@@ -291,8 +291,9 @@ async function syncWeek(env, week, events, f = fetch, days, whole) {
   const keyOf = (e) => fingerprint(e, e.colorId != null && e.colorId > 11 ? labelFor.get(e.colorId) ?? "fallback" : "");
   const content = (e) => `${e.title}|${e.start}|${e.end}`;
   const allKeys = new Set(await Promise.all(all.map(keyOf)));
+  const shouldBe = new Map(await Promise.all(all.map(async (e) => [await keyOf(e), content(e)])));
   const known = /* @__PURE__ */ new Set([...Array.from({ length: 7 }, (_, i) => shift(week, i)), ...whole ? all.map(evDay) : []]);
-  const stale = new Set(haveAll.filter((h) => (h.week === week || known.has(h.day)) && (!allKeys.has(h.key) || whole && /^\d{4}-\d{2}-\d{2}$/.test(h.day) && weekOfDay(h.day) !== h.week)).map((h) => h.id));
+  const stale = new Set(haveAll.filter((h) => (h.week === week || known.has(h.day)) && (!allKeys.has(h.key) || shouldBe.get(h.key) !== h.content || whole && /^\d{4}-\d{2}-\d{2}$/.test(h.day) && weekOfDay(h.day) !== h.week)).map((h) => h.id));
   const have = haveAll.filter((h) => h.week === week && (!only || only.has(h.day)));
   if (only) {
     for (const h of have) if (stale.has(h.id)) {
@@ -310,7 +311,7 @@ async function syncWeek(env, week, events, f = fetch, days, whole) {
     ops.push({ method: "DELETE", path: `/calendar/v3/calendars/${cal}/events/${encodeURIComponent(h.id)}`, key: h.key });
   };
   for (const h of have) {
-    if (want.some((w) => w.key === h.key) && !keep.has(h.key)) keep.add(h.key);
+    if (want.some((w) => w.key === h.key && content(w.e) === h.content) && !keep.has(h.key)) keep.add(h.key);
     else del(h);
   }
   for (const w of want) for (const h of haveAll) if (!gone.has(h.id) && stale.has(h.id) && h.content === content(w.e)) del(h);
